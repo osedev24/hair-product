@@ -68,7 +68,7 @@ const STEP_NAMES=['Cleanse','Condition','Style','Refresh'];
 
 function Guide({page,products,add,demoMode}){
   const stage=useRef(null),curl=useRef(null),steps=useRef([]),[now,setNow]=useState(0),[flat,setFlat]=useState(false);
-  const place=()=>{const line=window.innerHeight*(window.innerWidth<=760?.62:.5);let value=0;
+  const place=()=>{const line=window.innerHeight*(window.matchMedia('(max-width:760px),(max-width:1100px) and (orientation:portrait)').matches?.62:.5);let value=0;
     steps.current.forEach((step,i)=>{if(!step||!i)return;const turn=clamp((line+window.innerHeight*.3-step.getBoundingClientRect().top)/(window.innerHeight*.3));if(turn)value=i-1+turn;});
     curl.current?.set(value);setNow(Math.round(value));};
   useScroll(place);

@@ -94,7 +94,7 @@ export function Home({page,settings,products,categories,add,onNotice,api,demoMod
       if(!labelBox)return;
       const into=clamp(1-labelBox.top/height),past=bodyBox.top<=0,run=clamp(-labelBox.top/(labelBox.height-height)),sandy=past?0:clamp(into*1.5-.15);
       for(const node of fades)put(node,'opacity',clamp(1-into*2.4).toFixed(3));
-      put(hold,'opacity',Math.min(clamp((into-.45)/.5),clamp((bodyBox.top/height-.72)/.26)).toFixed(3));put(sand,'opacity',sandy.toFixed(3));if(stage.querySelector('img'))put(stage,'--sandy',sandy.toFixed(3));
+      put(hold,'opacity',Math.min(clamp((into-.45)/.5),clamp((bodyBox.top/height-.72)/.26)).toFixed(3));put(sand,'opacity',sandy.toFixed(3));put(stage,'--sandy',sandy.toFixed(3));
       const now=Math.min(3,Math.floor(run*4.6));lines.forEach((line,i)=>{line.classList.toggle('is-on',run>0&&i<=now);line.classList.toggle('is-now',i===now&&run>0&&run<.87);});
       put(stage,'transform',endBox&&endBox.bottom<height?`translate3d(0,${(endBox.bottom-height).toFixed(1)}px,0)`:'none');
       const api3d=bottle.current;if(!api3d)return;

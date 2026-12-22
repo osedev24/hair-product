@@ -132,9 +132,10 @@ export function mountBottle(el, {logo = '/brand/oj-mark.png', solo = false, labe
   let paused = calm, W = 1, H = 1, wide = true, squeeze = -1, press = 0, yaw = 0, vel = 0, back = 0, face = 0, tx = 0, ty = 0, px = 0, py = 0, t = 0, raf = 0, last = 0, seen = true, hold = 0, sharp = 0, spent = 0, frames = 0, before = 0, settled = false, born = performance.now(), resting = false, going = false, keys = [], shots = 0, at3 = 0, goal3 = 0, covered = false;
   function size() {
     W = el.clientWidth || 1; H = el.clientHeight || 1; const d = Math.max(.85, Math.min(devicePixelRatio || 1, 1.5) * [1, .8, .64][sharp]); gl.setPixelRatio(d); gl.setSize(W, H, false); wide = W / H > 1;
-    const vh = solo ? Math.max(8.2, 5.2 / (W / H)) : wide ? 8.9 : 13.6, dist = vh / (2 * Math.tan(cam.fov * Math.PI / 360)); cam.aspect = W / H; cam.position.set(0, wide || solo ? 3.7 : 4.0, dist); cam.lookAt(0, wide || solo ? 3.35 : 1.5, 0); cam.updateProjectionMatrix(); pm.uniforms.h.value = H * d / (2 * Math.tan(cam.fov * Math.PI / 360));
+    const vh = solo ? Math.max(8.2, 5.2 / (W / H)) : wide ? 8.9 : Math.min(20, Math.max(13.6, 8.65 / Math.max(.3, 1 - 262 / H))), // short phones step back so the words fit under the bottle
+      eye = solo || wide ? 3.35 : 8.3 - vh / 2, dist = vh / (2 * Math.tan(cam.fov * Math.PI / 360)); cam.aspect = W / H; cam.position.set(0, eye + (wide || solo ? .35 : 2.5), dist); cam.lookAt(0, eye, 0); cam.updateProjectionMatrix(); pm.uniforms.h.value = H * d / (2 * Math.tan(cam.fov * Math.PI / 360));
     const vw = vh * cam.aspect; // x, y, scale, turn, how far the curls are lifted away
-    keys = solo ? [0, 1, 2].map(() => [0, 0, 1, 0, 0]) : wide ? [[vw * .085, 0, 1, 0, 0], [-vw * .2, .75, 1.42, Math.PI, 9], [vw * .1, 0, 1, Math.PI * 2, 0]] : [[-vw * .16, -.35, 1.04, 0, 0], [0, 2.35, 1.2, Math.PI, 9], [-vw * .16, -.35, 1.04, Math.PI * 2, 0]];
+    keys = solo ? [0, 1, 2].map(() => [0, 0, 1, 0, 0]) : wide ? [[vw * (W / H < 1.55 ? .11 : .085), 0, 1, 0, 0], [-vw * .2, .75, 1.42, Math.PI, 9], [vw * .1, 0, 1, Math.PI * 2, 0]] : [[-vw * .16, -.35, 1.04, 0, 0], [0, 2.35, 1.2, Math.PI, 9], [-vw * .16, -.35, 1.04, Math.PI * 2, 0]];
     const L = wide ? vw * .31 : vw * .2, R = vw * .56, top = wide ? 8.6 : 9.0;
     for (const c of curls) { c.x0 = L + (R - L) * c.u + c.jx + c.row * .07; c.position.set(c.x0, top, .5 - c.row * .55); c.scale.set(1.1, c.len * (wide ? 1.12 : .84) * (.72 + c.u * .42), 1.1); }
     wake();
