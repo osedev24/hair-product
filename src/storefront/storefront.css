@@ -71,15 +71,15 @@ html:has(.premium){overflow-x:clip;scroll-padding-top:104px}
 .oj-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:44px 20px;margin-top:28px}
 .oj-card{display:flex;flex-direction:column;opacity:0;transform:translateY(36px);transition:opacity .6s,transform .6s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--c)*70ms)}
 .oj-card.is-in,.is-still .oj-card{opacity:1;transform:none}
-.oj-pic{display:block;aspect-ratio:4/5;overflow:clip;border-radius:8px;background:var(--mist)}.oj-pic img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.oj-pic{display:block;position:relative;aspect-ratio:4/5;overflow:clip;border-radius:8px;background:var(--mist)}.oj-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 .oj-card:hover .oj-pic img{transform:scale(1.05)}.oj-card.is-out .oj-pic{opacity:.55}
 .oj-card h3{font-size:25px;font-weight:600;line-height:1.05;margin:16px 0 6px}.oj-card strong{font-size:18px;font-weight:600}
 .oj-card p{margin:6px 0 16px;font-size:15px;line-height:1.5;color:var(--soft);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .oj-card .oj-btn{min-height:44px;margin-top:auto;align-self:flex-start;padding:0 18px;font-size:15px}
 .oj-story{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px clamp(32px,6vw,96px);align-items:center}
 .oj-sec:nth-of-type(even) .oj-shot{order:2}
-.oj-shot{overflow:clip;aspect-ratio:5/4;clip-path:inset(calc((1 - var(--in,1))*30%) calc((1 - var(--in,1))*24%) round 8px)}
-.oj-shot img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(calc(1.26 - var(--in,1)*.26))}
+.oj-shot{position:relative;overflow:clip;aspect-ratio:5/4;clip-path:inset(calc((1 - var(--in,1))*30%) calc((1 - var(--in,1))*24%) round 8px)}
+.oj-shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(calc(1.26 - var(--in,1)*.26))}
 .oj-story h2{font-size:clamp(36px,4.2vw,58px)}.oj-story p{margin:24px 0 16px;color:var(--soft);max-width:54ch}
 .oj-values ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 40px;font:500 clamp(28px,3vw,42px)/1.1 var(--display)}.oj-values span{display:block;font:400 16px/1.5 var(--text);color:var(--soft);margin-top:8px}
 .oj-quotes{display:grid;gap:40px}.oj-quotes figure{margin:0}.oj-quotes blockquote{margin:0 0 12px;font:500 clamp(28px,3.4vw,46px)/1.15 var(--display);max-width:26ch}
@@ -94,7 +94,7 @@ html:has(.premium){overflow-x:clip;scroll-padding-top:104px}
 .oj-buy{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px clamp(32px,6vw,96px);align-items:start}
 .oj-gallery{position:sticky;top:96px}
 .oj-main{position:relative;aspect-ratio:1;max-height:calc(100svh - 220px);min-height:360px;width:100%;overflow:clip;border-radius:8px;background:radial-gradient(85% 85% at 50% 40%,var(--mist),var(--celery) 90%)}
-.oj-main>img{display:block;width:100%;height:100%;object-fit:cover}.oj-main .oj-stage{position:absolute;inset:0}.oj-main .oj-side{right:8px;bottom:8px;opacity:1}
+.oj-main>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.oj-main .oj-stage{position:absolute;inset:0}.oj-main .oj-side{right:8px;bottom:8px;opacity:1}
 .oj-thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.oj-thumbs button{height:76px;min-width:64px;padding:0;overflow:clip;border:1px solid var(--line);border-radius:3px;background:var(--mist);color:var(--ink);font:600 14px/1.2 var(--text)}.oj-thumbs button:first-child:not(:has(img)){padding:0 14px}
 .oj-thumbs button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.oj-thumbs img{display:block;width:64px;height:100%;object-fit:cover}
 .oj-info h1{font-size:clamp(40px,4.6vw,64px);margin:8px 0 16px}.oj-price{display:block;font-size:24px;font-weight:600;margin-bottom:20px}.oj-info>p{max-width:56ch;margin-bottom:12px}
