@@ -57,6 +57,8 @@ The customer-facing pages live in `src/storefront`. `storefront.css` is scoped t
 - `ProductPage.jsx` splits descriptions written as `Description:`, `What It Does:`, `How to Use:`, `Size:` and `Best For:` into separate parts. Other text is shown as written.
 - `bottle3d.js` is the 3D Hydrating Hair Mist (Three.js). It loads separately, only on pages that show it, and is linked to the product with the slug `hair-mist`.
 
+The menu and footer use the logo uploaded in Admin (`Logo.jsx` removes a plain background). The 3D scene uses a lighter model on phones, lowers its resolution when the frame rate drops, and hands over to `/brand/hair-mist.webp` on very slow devices.
+
 ## Admin and demo data
 
 The first admin is created by `npm run seed` from `ADMIN_EMAIL` and `ADMIN_PASSWORD`. The seed deliberately refuses the template password. Seeded catalog product titles start with `DEMO ·`; replace all demo content, imagery, prices, and inventory before launch. Seeding is safe to re-run and does not overwrite existing products or homepage settings.

@@ -5,12 +5,14 @@
 // solo: true shows the bottle on its own, centred, for a product page.
 import * as T from 'three';
 
-export function mountBottle(el, {logo = '/brand/oj-mark.png', solo = false, label: ariaLabel = '', onChange = () => {}} = {}) {
+export function mountBottle(el, {logo = '/brand/oj-mark.png', solo = false, label: ariaLabel = '', onChange = () => {}, onSlow = () => {}} = {}) {
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const canvas = document.createElement('canvas'), life = new AbortController(), {signal} = life;
   canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', ariaLabel); el.append(canvas);
+  // phones, tablets and small computers get a lighter model that looks the same at their size
+  const lite = matchMedia('(pointer:coarse)').matches || innerWidth < 760 || (navigator.hardwareConcurrency || 8) <= 4;
   let gl;
-  try { gl = new T.WebGLRenderer({canvas, antialias: true, alpha: true, powerPreference: 'high-performance'}); } catch (error) { canvas.remove(); throw error; }
+  try { gl = new T.WebGLRenderer({canvas, antialias: true, stencil: false, alpha: true, powerPreference: 'high-performance'}); } catch (error) { canvas.remove(); throw error; }
   gl.toneMapping = T.NeutralToneMapping; gl.toneMappingExposure = 1.0; gl.setClearColor(0, 0);
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, .1, 100);
 
@@ -25,10 +27,11 @@ export function mountBottle(el, {logo = '/brand/oj-mark.png', solo = false, labe
   const key = new T.DirectionalLight(0xfff4e0, 1.5); key.position.set(-5, 7, 6); scene.add(key);
 
   // ---- bottle
-  const plastic = new T.MeshPhysicalMaterial({color: 0xf6f5f6, roughness: .24, clearcoat: .5, clearcoatRoughness: .18});
-  const pump = new T.MeshPhysicalMaterial({color: 0xf7f6f1, roughness: .34, clearcoat: .25});
-  const lathe = (p, m) => new T.Mesh(new T.LatheGeometry(p.map(a => new T.Vector2(...a)), 128), m);
-  const cyl = (r1, r2, h, y, m = pump, x = 0) => { const o = new T.Mesh(new T.CylinderGeometry(r1, r2, h, 64), m); o.position.set(x, y, 0); return o; };
+  const Gloss = lite ? function (o) { const {clearcoat, clearcoatRoughness, ...rest} = o; return new T.MeshStandardMaterial(rest); } : T.MeshPhysicalMaterial;
+  const plastic = new Gloss({color: 0xf6f5f6, roughness: .24, clearcoat: .5, clearcoatRoughness: .18});
+  const pump = new Gloss({color: 0xf7f6f1, roughness: .34, clearcoat: .25});
+  const lathe = (p, m) => new T.Mesh(new T.LatheGeometry(p.map(a => new T.Vector2(...a)), lite ? 56 : 96), m);
+  const cyl = (r1, r2, h, y, m = pump, x = 0) => { const o = new T.Mesh(new T.CylinderGeometry(r1, r2, h, 32), m); o.position.set(x, y, 0); return o; };
   const bottle = new T.Group(), spin = new T.Group(); spin.add(bottle); scene.add(spin);
   const body = [[0, .05], [.72, .05], [.8, 0], [.9, .015], [.965, .06], [.992, .13], [1, .22], [1, 2.92]];
   for (let i = 1; i <= 22; i++) { const a = i / 22 * Math.PI / 2; body.push([.44 + .56 * Math.cos(a), 2.92 + .86 * Math.sin(a)]); }
@@ -37,7 +40,7 @@ export function mountBottle(el, {logo = '/brand/oj-mark.png', solo = false, labe
   bottle.add(lathe([[.44, 3.86], [.52, 3.86], [.53, 3.89], [.505, 4.62], [.48, 4.68], [.44, 4.7], [.44, 4.78], [.41, 4.82], [.24, 4.83]], pump));
   bottle.add(cyl(.27, .27, .34, 4.97), cyl(.225, .225, .46, 5.26));
   // rear strut that carries the pivot
-  const flat = (pts, d, bevel = .05) => { const s = new T.Shape(); s.moveTo(...pts[0]); s.splineThru(pts.slice(1).map(p => new T.Vector2(...p))); const g = new T.ExtrudeGeometry(s, {depth: d - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 6, curveSegments: 80}); g.translate(0, 0, -d / 2 + bevel); return g; };
+  const flat = (pts, d, bevel = .05) => { const s = new T.Shape(); s.moveTo(...pts[0]); s.splineThru(pts.slice(1).map(p => new T.Vector2(...p))); const g = new T.ExtrudeGeometry(s, {depth: d - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: lite ? 3 : 5, curveSegments: lite ? 6 : 12}); g.translate(0, 0, -d / 2 + bevel); return g; };
   bottle.add(new T.Mesh(flat([[-.12, 4.86], [-.34, 4.95], [-.42, 5.2], [-.74, 5.62], [-.78, 5.82], [-.58, 5.84], [-.42, 5.6], [-.16, 5.36], [-.08, 5.1], [-.12, 4.86]], .34), pump));
   const pin = (x, y, r, w) => { const o = new T.Mesh(new T.CylinderGeometry(r, r, w, 40), pump); o.rotation.x = Math.PI / 2; o.position.set(x, y, 0); return o; };
   bottle.add(pin(-.27, 5.12, .11, .5));
@@ -51,10 +54,12 @@ export function mountBottle(el, {logo = '/brand/oj-mark.png', solo = false, labe
   const nozzle = new T.Mesh(new T.CylinderGeometry(.115, .125, .36, 40), pump); nozzle.rotation.z = -Math.PI / 2 + .12; local(nozzle, .72, 6.32);
   const hole = new T.Mesh(new T.CylinderGeometry(.045, .045, .02, 24), new T.MeshStandardMaterial({color: 0x59615a, roughness: .8})); hole.rotation.z = nozzle.rotation.z; local(hole, .902, 6.342);
   const mouth = new T.Object3D(); local(mouth, .95, 6.34);
+  // simple unseen shapes that stand in for the bottle when checking what the pointer is over
+  const targets = [new T.Mesh(new T.CylinderGeometry(1, 1, 4.8, 12)), new T.Mesh(new T.BoxGeometry(2.7, 2.1, .6))]; targets[0].position.y = 2.4; targets[1].position.set(.45, 5.5, 0); targets.forEach(o => { o.visible = false; bottle.add(o); });
 
   // ---- label, redrawn from the product photos
-  const LW = 4096, LH = 1500, art = document.createElement('canvas'); art.width = LW; art.height = LH;
-  const x = art.getContext('2d'), label = new T.CanvasTexture(art); label.colorSpace = T.SRGBColorSpace; label.anisotropy = 16;
+  const LW = 4096, LH = 1500, fine = lite ? .5 : 1, art = document.createElement('canvas'); art.width = LW * fine; art.height = LH * fine;
+  const x = art.getContext('2d'), label = new T.CanvasTexture(art); label.colorSpace = T.SRGBColorSpace; label.anisotropy = lite ? 4 : 8; x.scale(fine, fine);
   const G = '#0f5a3a', deep = '#0b4a2e';
   const leaf = (cx, cy, len, wid, rot, c, a) => { x.save(); x.translate(cx, cy); x.rotate(rot); x.globalAlpha = a; const g = x.createLinearGradient(0, 0, len, 0); g.addColorStop(0, c); g.addColorStop(1, c + '55'); x.fillStyle = g; x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(len * .4, -wid, len, 0); x.quadraticCurveTo(len * .5, wid * .7, 0, 0); x.fill(); x.restore(); };
   const text = (s, px, py, font, c, stretch = 1, align = 'left') => { x.save(); x.translate(px, py); x.scale(stretch, 1); x.font = font; x.fillStyle = c; x.textAlign = align; x.fillText(s, 0, 0); const w = x.measureText(s).width * stretch; x.restore(); return w; };
@@ -86,7 +91,7 @@ export function mountBottle(el, {logo = '/brand/oj-mark.png', solo = false, labe
     }
     label.needsUpdate = true; wake();
   }
-  const sleeve = new T.Mesh(new T.CylinderGeometry(1.004, 1.004, 2.3, 160, 1, true), new T.MeshPhysicalMaterial({map: label, roughness: .36, clearcoat: .35, clearcoatRoughness: .25}));
+  const sleeve = new T.Mesh(new T.CylinderGeometry(1.004, 1.004, 2.3, lite ? 64 : 112, 1, true), new Gloss({map: label, roughness: .36, clearcoat: .35, clearcoatRoughness: .25}));
   sleeve.rotation.y = Math.PI; sleeve.position.y = 1.62; bottle.add(sleeve);
   const img = new Image(), fonts = Promise.all(['700 80px Tinos', '400 60px "Nothing You Could Do"'].map(f => document.fonts.load(f, 'OJ').catch(() => {})));
   img.onload = () => fonts.then(() => draw(img)); img.onerror = () => fonts.then(() => draw(null)); img.src = logo;
@@ -100,13 +105,13 @@ export function mountBottle(el, {logo = '/brand/oj-mark.png', solo = false, labe
   const curls = [], DRY = new T.Color(0x553d31), WET = new T.Color(0x23130d);
   function coil(seed) {
     const L = 5.6, turns = 11 + seed, pts = w => Array.from({length: 200}, (_, i) => { const t = i / 199, a = t * turns * Math.PI * 2 + seed, fr = 1 - w, taper = Math.min(1, t * 9) * (1 - .35 * t), n = Math.sin(i * 1.7 + seed * 5) * Math.sin(i * .61 + seed) + .6 * Math.sin(i * 2.9 + seed * 3), r = (.17 + fr * .07 + fr * n * .085) * taper; return new T.Vector3(Math.cos(a) * r + fr * Math.sin(i * .23 + seed) * .08, -t * L * (w ? 1 : .86) + fr * n * .035, Math.sin(a) * r); });
-    const tube = w => new T.TubeGeometry(new T.CatmullRomCurve3(pts(w)), 620, w ? .058 : .046, 7);
+    const tube = w => new T.TubeGeometry(new T.CatmullRomCurve3(pts(w)), lite ? 210 : 340, w ? .058 : .046, lite ? 5 : 6);
     const g = tube(0), h = tube(1); g.morphAttributes.position = [h.attributes.position]; g.morphAttributes.normal = [h.attributes.normal]; return g;
   }
   const coils = solo ? [] : [0, 1.3, 2.1, .6].map(coil), hair = new T.Group(); scene.add(hair);
-  for (let i = 0; i < (solo ? 0 : 34); i++) {
-    const m = new T.Mesh(coils[i % 4], new T.MeshPhysicalMaterial({color: DRY.clone(), roughness: .85, clearcoat: 0, clearcoatRoughness: .2}));
-    m.frustumCulled = false; m.u = (i % 12) / 11; m.row = i / 12 | 0; m.len = .72 + rnd() * .5; m.jx = (rnd() - .5) * .16; m.ph = rnd() * 6; m.wet = 0; m.goal = 0; m.push = 0; m.rotation.y = rnd() * 6; curls.push(m); hair.add(m);
+  for (let i = 0; i < (solo ? 0 : lite ? 22 : 34); i++) {
+    const m = new T.Mesh(coils[i % 4], new T.MeshStandardMaterial({color: DRY.clone(), roughness: .85}));
+    m.frustumCulled = false; m.u = lite ? (i % 8) / 7 : (i % 12) / 11; m.row = i / (lite ? 8 : 12) | 0; m.len = .72 + rnd() * .5; m.jx = (rnd() - .5) * .16; m.ph = rnd() * 6; m.wet = 0; m.goal = 0; m.push = 0; m.rotation.y = rnd() * 6; curls.push(m); hair.add(m);
   }
 
   // ---- mist
@@ -124,9 +129,9 @@ export function mountBottle(el, {logo = '/brand/oj-mark.png', solo = false, labe
   let ac; const hiss = () => { try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); const n = ac.createBuffer(1, ac.sampleRate * .4, ac.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime; s.buffer = n; f.type = 'highpass'; f.frequency.value = 3800; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + .03); g.gain.exponentialRampToValueAtTime(.001, t + .34); s.connect(f).connect(g).connect(ac.destination); s.start(t); } catch (e) {} };
 
   // ---- state and layout
-  let paused = calm, W = 1, H = 1, wide = true, squeeze = -1, press = 0, yaw = 0, vel = 0, back = 0, face = 0, tx = 0, ty = 0, px = 0, py = 0, t = 0, raf = 0, last = 0, seen = true, hold = 0, keys = [], shots = 0, at3 = 0, goal3 = 0, covered = false;
+  let paused = calm, W = 1, H = 1, wide = true, squeeze = -1, press = 0, yaw = 0, vel = 0, back = 0, face = 0, tx = 0, ty = 0, px = 0, py = 0, t = 0, raf = 0, last = 0, seen = true, hold = 0, sharp = 0, spent = 0, frames = 0, before = 0, settled = false, born = performance.now(), resting = false, going = false, keys = [], shots = 0, at3 = 0, goal3 = 0, covered = false;
   function size() {
-    W = el.clientWidth || 1; H = el.clientHeight || 1; const d = Math.min(devicePixelRatio || 1, W < 700 ? 1.6 : 1.75); gl.setPixelRatio(d); gl.setSize(W, H, false); wide = W / H > 1;
+    W = el.clientWidth || 1; H = el.clientHeight || 1; const d = Math.max(.85, Math.min(devicePixelRatio || 1, 1.5) * [1, .8, .64][sharp]); gl.setPixelRatio(d); gl.setSize(W, H, false); wide = W / H > 1;
     const vh = solo ? Math.max(8.2, 5.2 / (W / H)) : wide ? 8.9 : 13.6, dist = vh / (2 * Math.tan(cam.fov * Math.PI / 360)); cam.aspect = W / H; cam.position.set(0, wide || solo ? 3.7 : 4.0, dist); cam.lookAt(0, wide || solo ? 3.35 : 1.5, 0); cam.updateProjectionMatrix(); pm.uniforms.h.value = H * d / (2 * Math.tan(cam.fov * Math.PI / 360));
     const vw = vh * cam.aspect; // x, y, scale, turn, how far the curls are lifted away
     keys = solo ? [0, 1, 2].map(() => [0, 0, 1, 0, 0]) : wide ? [[vw * .085, 0, 1, 0, 0], [-vw * .2, .75, 1.42, Math.PI, 9], [vw * .1, 0, 1, Math.PI * 2, 0]] : [[-vw * .16, -.35, 1.04, 0, 0], [0, 2.35, 1.2, Math.PI, 9], [-vw * .16, -.35, 1.04, Math.PI * 2, 0]];
@@ -134,14 +139,26 @@ export function mountBottle(el, {logo = '/brand/oj-mark.png', solo = false, labe
     for (const c of curls) { c.x0 = L + (R - L) * c.u + c.jx + c.row * .07; c.position.set(c.x0, top, .5 - c.row * .55); c.scale.set(1.1, c.len * (wide ? 1.12 : .84) * (.72 + c.u * .42), 1.1); }
     wake();
   }
+  // Watch the real frame rate. If the device struggles, draw fewer pixels; if that does not help, go back to sharp,
+  // rest the idle motion, and on a very slow device hand over to the still picture.
+  const finish = avg => { settled = true; resting = avg > 45; if (avg > 66) setTimeout(onSlow); };
+  function pace(ms) {
+    if (settled || ms > 1000 || last - born < 1500) return; spent += ms; if (++frames < 45 && spent < 1600) return;
+    const avg = spent / frames; spent = frames = 0;
+    if (before && avg > before * .92) { sharp--; finish(avg); size(); return; }
+    if (avg < 21) { if (before) settled = true; return; }
+    if (sharp === 2) { finish(avg); return; }
+    before = avg; sharp++; size();
+  }
   const count = () => curls.length ? curls.filter(c => c.goal > .8).length / curls.length : 0;
   function spray(sound = true) { if (squeeze >= 0 && squeeze < .3) return; squeeze = 0; shots++; back = 0; if (sound) hiss(); wake(); }
   function frame(now) {
-    raf = 0; const dt = Math.min(.04, (now - last) / 1000 || .016); last = now; if (!paused) t += dt;
+    if (signal.aborted) return;
+    raf = 0; const gap = now - last, dt = Math.min(.04, gap / 1000 || .016); last = now; if (going) pace(gap); going = false; if (!paused && !resting) t += dt;
     const ease = k => 1 - Math.exp(-dt * k);
     px += (tx - px) * ease(5); py += (ty - py) * ease(5); vel *= Math.exp(-dt * 4); yaw += vel * dt * 60; if (!drag && Math.abs(vel) < .002) { vel = 0; yaw += (Math.round(yaw / (Math.PI * 2)) * Math.PI * 2 - yaw) * ease(squeeze >= 0 ? 7 : .9); }
     face += (back * Math.PI - face) * ease(4.2);
-    if (squeeze >= 0) { const s = squeeze; squeeze += dt; if (s > .1 && s < .46) emit(Math.round(dt * 900)); if (squeeze > .8) squeeze = -1; }
+    if (squeeze >= 0) { const s = squeeze; squeeze += dt; if (s > .1 && s < .46) emit(Math.round(dt * (lite ? 480 : 900))); if (squeeze > .8) squeeze = -1; }
     const want = squeeze >= 0 && squeeze < .42 ? 1 : 0; press += (want - press) * ease(want ? 24 : 10); head.rotation.z = -press * .2;
     at3 += (goal3 - at3) * (calm ? 1 : ease(7)); if (Math.abs(goal3 - at3) < .0005) at3 = goal3; const ki = Math.min(1, Math.floor(at3)), kf = at3 - ki, ke = kf * kf * (3 - 2 * kf), [hx, hy, hs, turnTo, lift] = keys[ki].map((v, i) => v + (keys[ki + 1][i] - v) * ke); hair.position.y = lift; if (at3 > .3 && at3 < 1.7) back = 0;
     const bob = Math.sin(t * .9) * .05;
@@ -149,22 +166,23 @@ export function mountBottle(el, {logo = '/brand/oj-mark.png', solo = false, labe
     shadow.position.set(hx, hy - .02, 0); shadow.scale.setScalar(hs * (1 - bob * .8)); shadow.material.opacity = 1 - bob * 2;
     let live = 0;
     for (let k = 0; k < MAX; k++) {
-      if (P.life[k] >= P.ttl[k]) { P.a[k] = 0; continue; } live++; P.life[k] += dt; const f = P.life[k] / P.ttl[k], b = P.big?.[k], i = k * 3, dr = Math.exp(-dt * (b ? 2.3 : 1.7));
+      if (P.life[k] >= P.ttl[k]) { P.a[k] = P.s[k] = 0; continue; } live++; P.life[k] += dt; const f = P.life[k] / P.ttl[k], b = P.big?.[k], i = k * 3, dr = Math.exp(-dt * (b ? 2.3 : 1.7));
       P.v[i] *= dr; P.v[i + 1] = P.v[i + 1] * dr - dt * (b ? .5 : 1.8); P.v[i + 2] *= dr; P.p[i] += P.v[i] * dt; P.p[i + 1] += P.v[i + 1] * dt; P.p[i + 2] += P.v[i + 2] * dt;
-      P.s[k] = b ? .16 + f * 1.5 : .04; P.a[k] = b ? (1 - f) * .2 * Math.min(1, f * 10) : (1 - f * f) * .95;
+      P.s[k] = b ? .16 + f * 1.5 : .04; P.a[k] = b ? (1 - f) * (lite ? .3 : .2) * Math.min(1, f * 10) : (1 - f * f) * .95;
       if (!(k % 5)) for (const c of curls) if (Math.abs(P.p[i] - c.position.x) < .3 && P.p[i + 1] > c.position.y - 5.6 * c.scale.y) { c.goal = Math.min(1, c.goal + .05); c.push = Math.min(1, c.push + .05); }
     }
-    pg.attributes.position.needsUpdate = pg.attributes.aA.needsUpdate = pg.attributes.aS.needsUpdate = true;
+    mist.visible = live > 0;
+    if (live) pg.attributes.position.needsUpdate = pg.attributes.aA.needsUpdate = pg.attributes.aS.needsUpdate = true;
     let moving = false;
-    for (const c of curls) { c.wet += (c.goal - c.wet) * ease(2.2); c.push *= Math.exp(-dt * 1.6); if (Math.abs(c.goal - c.wet) > .004 || c.push > .01) moving = true; c.morphTargetInfluences[0] = c.wet; c.material.color.lerpColors(DRY, WET, c.wet); c.material.roughness = .85 - .56 * c.wet; c.material.clearcoat = c.wet * .8; c.rotation.z = Math.sin(t * .8 + c.ph) * .018 + c.push * .13 + px * .012; c.rotation.x = Math.sin(t * .6 + c.ph * 2) * .015; }
+    for (const c of curls) { c.wet += (c.goal - c.wet) * ease(2.2); c.push *= Math.exp(-dt * 1.6); if (Math.abs(c.goal - c.wet) > .004 || c.push > .01) moving = true; c.morphTargetInfluences[0] = c.wet; c.material.color.lerpColors(DRY, WET, c.wet); c.material.roughness = .85 - .6 * c.wet; c.rotation.z = Math.sin(t * .8 + c.ph) * .018 + c.push * .13 + px * .012; c.rotation.x = Math.sin(t * .6 + c.ph * 2) * .015; }
     gl.render(scene, cam); const n = count(); if (n !== frame.n) onChange(frame.n = n);
-    if (seen && !covered && !document.hidden && (!paused || live || moving || squeeze >= 0 || press > .003 || Math.abs(back * Math.PI - face) > .003 || vel || at3 !== goal3 || now < hold)) raf = requestAnimationFrame(frame);
+    if (seen && !covered && !document.hidden && ((!paused && !resting) || live || moving || squeeze >= 0 || press > .003 || Math.abs(back * Math.PI - face) > .003 || vel || at3 !== goal3 || now < hold)) { going = true; raf ||= requestAnimationFrame(frame); }
   }
   function wake() { if (raf < 0) return; hold = performance.now() + 900; if (!raf) raf = requestAnimationFrame(frame); }
 
   // ---- pointer: drag turns the bottle, a click on it sprays
-  let drag = null; const ray = new T.Raycaster();
-  const over = e => { const r = el.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); return ray.intersectObject(bottle, true).length > 0; };
+  let drag = null; const ray = new T.Raycaster(), spot = new T.Vector2();
+  const over = e => { const r = el.getBoundingClientRect(); ray.setFromCamera(spot.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); return ray.intersectObjects(targets, false).length > 0; };
   const on = (n, f) => el.addEventListener(n, f, {signal});
   on('pointerdown', e => { drag = {x: e.clientX, d: 0, hit: over(e)}; if (e.pointerType === 'mouse') el.setPointerCapture(e.pointerId); wake(); });
   on('pointermove', e => { const r = el.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width * 2 - 1; ty = (e.clientY - r.top) / r.height * 2 - 1; if (drag) { const d = e.clientX - drag.x; drag.x = e.clientX; drag.d += Math.abs(d); yaw += d * .009; vel = d * .009; } else if (e.pointerType === 'mouse') el.style.cursor = over(e) ? 'pointer' : 'grab'; wake(); });
@@ -172,9 +190,9 @@ export function mountBottle(el, {logo = '/brand/oj-mark.png', solo = false, labe
   for (const n of ['pointercancel', 'pointerleave']) on(n, () => { drag = null; tx = ty = 0; wake(); });
   const ro = new ResizeObserver(size); ro.observe(el);
   const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); }); io.observe(el);
-  document.addEventListener('visibilitychange', wake, {signal}); size();
+  document.addEventListener('visibilitychange', wake, {signal}); gl.compile(scene, cam); size();
   // one quiet spray on arrival, so the idea shows itself
-  const intro = calm ? 0 : setTimeout(() => { if (!shots) spray(false); }, 1400);
+  const intro = calm ? 0 : setTimeout(() => { if (!shots) spray(false); }, 2200);
   return {
     spray, turn: () => { back = 1 - back; wake(); return !!back; }, dry: () => { for (const c of curls) c.goal = 0; wake(); },
     pose: (v, jump) => { goal3 = calm ? Math.round(v) : v; if (jump) at3 = goal3; wake(); }, show: v => { covered = !v; if (v) wake(); },
