@@ -4,7 +4,7 @@ import{naira,readDescription}from'./format.js';
 
 // Cards rise into place the first time they come into view.
 let watcher;
-function reveal(card){
+export function reveal(card){
   watcher??=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){entry.target.classList.add('is-in');watcher.unobserve(entry.target);}},{rootMargin:'100000px 0px -5% 0px'});
   watcher.observe(card);return()=>watcher.unobserve(card);
 }
