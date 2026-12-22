@@ -45,6 +45,14 @@ For a traditional production server instead, build with `npm run build` and run 
 - CMS tables for site settings, pages, and page sections. Section content/style are JSONB. Only registered section types are accepted; arbitrary database code is never executed.
 - Homepage editing for section copy, visibility/order, image upload/replacement, SEO fields, brand colors, fonts, announcement, social/contact settings, and publishing.
 
+## Storefront design
+
+The customer-facing pages live in `src/storefront`. `storefront.css` is scoped to `.premium`, so the admin keeps its own styles. The pale greens are tints of the **forest** brand color set in Admin.
+
+- `Home.jsx` renders the sections saved in Admin. When the hero section is visible it adds the 3D bottle, the "What it says on the bottle" section and the closing scene, which uses the footer tagline as its heading.
+- `ProductPage.jsx` splits descriptions written as `Description:`, `What It Does:`, `How to Use:`, `Size:` and `Best For:` into separate parts. Other text is shown as written.
+- `bottle3d.js` is the 3D Hydrating Hair Mist (Three.js). It loads separately, only on pages that show it, and is linked to the product with the slug `hair-mist`.
+
 ## Admin and demo data
 
 The first admin is created by `npm run seed` from `ADMIN_EMAIL` and `ADMIN_PASSWORD`. The seed deliberately refuses the template password. Seeded catalog product titles start with `DEMO ·`; replace all demo content, imagery, prices, and inventory before launch. Seeding is safe to re-run and does not overwrite existing products or homepage settings.
