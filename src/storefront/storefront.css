@@ -41,7 +41,9 @@ html:has(.premium){overflow-x:clip;scroll-padding-top:88px}
 .oj-back{background:radial-gradient(85% 85% at 60% 40%,var(--mist),var(--celery) 85%)}
 .oj-back::after{content:'';background:var(--sand);opacity:var(--sandy,0)}
 .oj-stage{touch-action:pan-y;cursor:grab}.oj-stage canvas{display:block;width:100%;height:100%}
-.oj-stage-wait{position:absolute;left:58%;top:46%}.oj-stage-photo{position:absolute;right:8%;top:14%;height:72%;border-radius:8px}
+.oj-stage-wait{position:absolute;left:58%;top:46%}.oj-stage-photo{position:absolute;left:46%;bottom:7%;height:82%;width:auto;transform:translateX(calc(var(--sandy,0)*-30vw))}.oj-main .oj-stage-photo{left:50%;transform:translateX(-50%)}
+.oj-lost{min-height:60vh;display:grid;align-content:center;justify-items:start;gap:20px}.oj-lost h1{font-size:clamp(40px,5vw,64px)}
+.premium .preview-banner{position:relative;z-index:8;font-size:14px;letter-spacing:0;background:var(--ink)}
 .oj-home.has-stage{pointer-events:none}.oj-home.has-stage :is(button,a,.oj-body,.oj-stage){pointer-events:auto}
 .oj-hero,.oj-label,.oj-end,.oj-body{position:relative;z-index:1}
 .oj-hero{height:calc(100svh - var(--head,72px));min-height:520px}
@@ -138,7 +140,7 @@ html:has(.premium){overflow-x:clip;scroll-padding-top:88px}
   .oj-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 14px}.oj-card h3{font-size:22px}
   .oj-story,.oj-faq,.oj-news,.oj-buy{grid-template-columns:minmax(0,1fr)}.oj-sec .oj-shot{order:0!important}
   .oj-gallery{position:static}.oj-main{max-height:none;aspect-ratio:4/5}.oj-facts>div{grid-template-columns:minmax(0,1fr);gap:4px}
-  .oj-foot .oj-wrap{flex-direction:column}.oj-foot .oj-wrap>div:first-child{flex:none}.oj-stage-wait{left:16px;top:40%}
+  .oj-foot .oj-wrap{flex-direction:column}.oj-foot .oj-wrap>div:first-child{flex:none}.oj-stage-wait{left:16px;top:40%}.oj-stage.is-fixed .oj-stage-photo{left:12%;bottom:auto;top:13%;height:50%;transform:translateX(calc(var(--sandy,0)*12vw))}
 }
 @media(prefers-reduced-motion:reduce){
   .oj-card,.oj-hold li{opacity:1;transform:none!important;transition:none}.oj-btn,.oj-pic img,.oj-top,.oj-faq summary svg{transition:none}

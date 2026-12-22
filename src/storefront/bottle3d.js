@@ -9,7 +9,8 @@ export function mountBottle(el, {logo = '/brand/oj-mark.png', solo = false, labe
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const canvas = document.createElement('canvas'), life = new AbortController(), {signal} = life;
   canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', ariaLabel); el.append(canvas);
-  const gl = new T.WebGLRenderer({canvas, antialias: true, alpha: true, powerPreference: 'high-performance'});
+  let gl;
+  try { gl = new T.WebGLRenderer({canvas, antialias: true, alpha: true, powerPreference: 'high-performance'}); } catch (error) { canvas.remove(); throw error; }
   gl.toneMapping = T.NeutralToneMapping; gl.toneMappingExposure = 1.0; gl.setClearColor(0, 0);
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, .1, 100);
 

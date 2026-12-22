@@ -9,7 +9,7 @@ const IN_3D=new Set(['hair-mist']);
 
 export function ProductPage({slug,products,settings,add,api,demoMode}){
   const known=products.find(p=>p.slug===slug),[product,setProduct]=useState(known||null),[error,setError]=useState('');
-  const[view,setView]=useState(IN_3D.has(slug)?'3d':0),[quantity,setQuantity]=useState(1),bottle=useRef(null);
+  const[view,setView]=useState(IN_3D.has(slug)?'3d':0),[quantity,setQuantity]=useState(1),[flat,setFlat]=useState(false),bottle=useRef(null);
   useEffect(()=>{if(known||demoMode){if(!known)setError('Product not found');return;}api(`/products/${encodeURIComponent(slug)}`).then(setProduct).catch(e=>setError(e.message));},[slug]);
   const brand=(settings.brandName||'OJ Naturals').trim(),about=useMemo(()=>readDescription(product?.description),[product]);
   useEffect(()=>{if(!product)return;document.title=`${product.name} | ${brand}`;const meta=document.querySelector('meta[name="description"]');if(meta)meta.content=about.lead.slice(0,160);},[product,brand]);
@@ -20,9 +20,9 @@ export function ProductPage({slug,products,settings,add,api,demoMode}){
   return <main className="oj-product">
     <div className="oj-wrap oj-buy">
       <div className="oj-gallery">
-        <div className="oj-main">{view==='3d'?<><Bottle solo label={`3D model of ${product.name}. Drag to turn it, click it to spray.`} fallback={images[0]} onReady={value=>{bottle.current=value;}}/><div className="oj-side"><button type="button" className="oj-text" onClick={()=>bottle.current?.turn()}>Turn it round</button><button type="button" className="oj-text" onClick={()=>bottle.current?.spray()}>Spray</button></div></>:<img src={images[view]||''} alt={product.name}/>}</div>
+        <div className="oj-main">{view==='3d'?<><Bottle solo label={`3D model of ${product.name}. Drag to turn it, click it to spray.`} onReady={(value,failed)=>{bottle.current=value;if(failed)setFlat(true);}}/>{!flat&&<div className="oj-side"><button type="button" className="oj-text" onClick={()=>bottle.current?.turn()}>Turn it round</button><button type="button" className="oj-text" onClick={()=>bottle.current?.spray()}>Spray</button></div>}</>:<img src={images[view]||''} alt={product.name}/>}</div>
         {(has3d||images.length>1)&&<div className="oj-thumbs" role="group" aria-label="Product views">
-          {has3d&&<button type="button" aria-pressed={view==='3d'} onClick={()=>setView('3d')}>View in 3D</button>}
+          {has3d&&<button type="button" aria-pressed={view==='3d'} onClick={()=>setView('3d')}>{flat?'Bottle':'View in 3D'}</button>}
           {images.map((src,i)=><button type="button" key={src} aria-pressed={view===i} aria-label={`Photo ${i+1}`} onClick={()=>setView(i)}><img src={src} alt=""/></button>)}
         </div>}
       </div>

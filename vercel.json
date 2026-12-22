@@ -2,6 +2,56 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
+      "source": "/api/site",
+      "has": [
+        {
+          "type": "host",
+          "value": "ojnaturals-.+\\.vercel\\.app"
+        }
+      ],
+      "destination": "https://ojnaturals.vercel.app/api/site"
+    },
+    {
+      "source": "/api/categories",
+      "has": [
+        {
+          "type": "host",
+          "value": "ojnaturals-.+\\.vercel\\.app"
+        }
+      ],
+      "destination": "https://ojnaturals.vercel.app/api/categories"
+    },
+    {
+      "source": "/api/config",
+      "has": [
+        {
+          "type": "host",
+          "value": "ojnaturals-.+\\.vercel\\.app"
+        }
+      ],
+      "destination": "https://ojnaturals.vercel.app/api/config"
+    },
+    {
+      "source": "/api/products",
+      "has": [
+        {
+          "type": "host",
+          "value": "ojnaturals-.+\\.vercel\\.app"
+        }
+      ],
+      "destination": "https://ojnaturals.vercel.app/api/products"
+    },
+    {
+      "source": "/api/products/:slug",
+      "has": [
+        {
+          "type": "host",
+          "value": "ojnaturals-.+\\.vercel\\.app"
+        }
+      ],
+      "destination": "https://ojnaturals.vercel.app/api/products/:slug"
+    },
+    {
       "source": "/api/:path*",
       "destination": "/api?__vercel_path=/:path*"
     },

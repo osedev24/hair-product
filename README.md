@@ -33,6 +33,10 @@ The migration runner uses the direct `DATABASE_URL_UNPOOLED` connection (falling
 
 Vercel uses `api/[...path].js` to route `/api/*` requests to Express; `vercel.json` routes other paths to the Vite SPA. The frontend build command is `npm run build` and the output directory is `dist` (Vercel detects Vite automatically).
 
+### Branch previews
+
+Preview addresses (`ojnaturals-….vercel.app`) read the public catalog and homepage from the live store through the `has: host` rewrites in `vercel.json`. Checkout and admin are not forwarded, so a preview cannot place orders or change the store unless you give it its own database settings.
+
 For a traditional production server instead, build with `npm run build` and run the API with `npm start` behind a TLS reverse proxy. Set `NODE_ENV=production`, use a high entropy session secret, and set `CLIENT_ORIGIN` to the exact public origin. Local product images are saved in `uploads/`; use persistent storage and backups, or set `UPLOAD_DIR` to another persistent directory.
 
 ## Features

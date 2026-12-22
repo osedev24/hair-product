@@ -10,7 +10,7 @@ const ON_THE_BOTTLE=['Instantly moisturizes dry hair','Refreshes scalp and hair'
 const clamp=value=>Math.min(1,Math.max(0,value));
 const calm=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function Hero({content:c,mist,add,bottle,misted}){
+function Hero({content:c,mist,add,bottle,misted,flat}){
   const[back,setBack]=useState(false),[paused,setPaused]=useState(calm);
   return <section className="oj-hero">
     <div className="oj-say">
@@ -18,14 +18,14 @@ function Hero({content:c,mist,add,bottle,misted}){
       <p>{c.description}</p>
       <div className="oj-acts">
         {mist?.stock?<button type="button" className="oj-btn" onClick={()=>add(mist)}>Add Hair Mist, {naira(mist.price)}</button>:<a className="oj-btn" href={c.buttonHref||'#shop'}>{c.button||'Shop'}</a>}
-        <button type="button" className="oj-btn is-line" onClick={()=>{bottle.current?.spray();setBack(false);}}>Spray the curls</button>
+        {flat?mist?.stock&&<a className="oj-btn is-line" href="#shop">Shop all</a>:<button type="button" className="oj-btn is-line" onClick={()=>{bottle.current?.spray();setBack(false);}}>Spray the curls</button>}
       </div>
     </div>
-    <div className="oj-side">
+    {!flat&&<div className="oj-side">
       {misted&&<button type="button" className="oj-text" onClick={()=>bottle.current?.dry()}>Dry the curls</button>}
       <button type="button" className="oj-text" onClick={()=>setBack(Boolean(bottle.current?.turn()))}>{back?'See the front':'Read the back'}</button>
       <button type="button" className="oj-text" onClick={()=>{const next=!paused;bottle.current?.pause(next);setPaused(next);}}>{paused?'Play motion':'Pause motion'}</button>
-    </div>
+    </div>}
   </section>;
 }
 
@@ -75,7 +75,7 @@ function Newsletter({content:c,onNotice,api}){
 const sections={products:Shop,story:props=><Story {...props} content={{...props.content,id:'story'}}/>,imageText:Story,benefits:Benefits,testimonials:Testimonials,faq:Faq,newsletter:Newsletter};
 
 export function Home({page,settings,products,categories,add,onNotice,api,demoMode}){
-  const root=useRef(null),bottle=useRef(null),[misted,setMisted]=useState(false);
+  const root=useRef(null),bottle=useRef(null),[misted,setMisted]=useState(false),[flat,setFlat]=useState(false);
   const visible=(page?.sections||[]).filter(section=>section.visible),hero=visible.find(section=>section.type==='hero');
   const mist=products.find(p=>p.slug===MIST),rest=visible.filter(section=>section!==hero&&sections[section.type]);
 
@@ -104,13 +104,14 @@ export function Home({page,settings,products,categories,add,onNotice,api,demoMod
   // The sections arrive after the page loads, so a link such as /#shop has to be followed here.
   useEffect(()=>{const id=decodeURIComponent(window.location.hash.slice(1));if(id&&id!=='top')document.getElementById(id)?.scrollIntoView({behavior:'instant'});},[]);
 
+  if(!page)return <main id="top" ref={root} className="oj-wrap oj-lost"><h1>We could not load the store</h1><p>Please check your connection and try again.</p><button type="button" className="oj-btn" onClick={()=>window.location.reload()}>Try again</button></main>;
   return <main id="top" ref={root} className={`oj-home${hero?' has-stage':''}`}>
     {hero&&<><div className="oj-back" aria-hidden="true"/>
-      <Bottle className="is-fixed" label="3D model of the OJ Naturals Hydrating Hair Mist bottle beside hanging curls. Drag to turn it, click it to spray." fallback={mist?.images?.[0]} onReady={api3d=>{bottle.current=api3d;root.current?.ask?.();}} onChange={amount=>setMisted(amount>.15)}/>
-      <Hero content={hero.content||{}} mist={mist} add={add} bottle={bottle} misted={misted}/><OnTheBottle/></>}
+      <Bottle className="is-fixed" label="3D model of the OJ Naturals Hydrating Hair Mist bottle beside hanging curls. Drag to turn it, click it to spray." onReady={(api3d,failed)=>{bottle.current=api3d;if(failed)setFlat(true);root.current?.ask?.();}} onChange={amount=>setMisted(amount>.15)}/>
+      <Hero content={hero.content||{}} mist={mist} add={add} bottle={bottle} misted={misted} flat={flat}/><OnTheBottle/></>}
     <div className="oj-body" data-body>{rest.map((section,i)=>{const Section=sections[section.type],{background,padding,align}=section.styles||{};return <div key={`${section.type}-${i}`} className={`oj-sec bg-${background||'default'} pad-${padding||'normal'}`} style={align?{textAlign:align}:undefined}><Section content={section.content||{}} products={products} categories={categories} add={add} onNotice={onNotice} api={api} demoMode={demoMode}/></div>;})}</div>
     {hero&&<section className="oj-end" data-end><div className="oj-say"><h2>{(settings.footerTagline||'Let your hair do the talking').trim().replace(/\.$/,'')}</h2>
       {mist&&<p>{mist.name}, {naira(mist.price)}</p>}
-      <div className="oj-acts">{mist?.stock?<button type="button" className="oj-btn" onClick={()=>add(mist)}>Add to bag</button>:<a className="oj-btn" href="#shop">Shop</a>}<button type="button" className="oj-btn is-line" onClick={()=>bottle.current?.spray()}>Spray again</button></div></div></section>}
+      <div className="oj-acts">{mist?.stock?<button type="button" className="oj-btn" onClick={()=>add(mist)}>Add to bag</button>:<a className="oj-btn" href="#shop">Shop</a>}{!flat&&<button type="button" className="oj-btn is-line" onClick={()=>bottle.current?.spray()}>Spray again</button>}</div></div></section>}
   </main>;
 }
