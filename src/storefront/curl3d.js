@@ -30,7 +30,7 @@ export function mountCurl(el, {label = ''} = {}) {
       const u = j / rings, a = u * (7.5 + seed * .35) * Math.PI * 2 + seed * 2.1, k = (w ? .085 : .066) * (u > .8 ? Math.sqrt(Math.max(0, 1 - (u - .8) / .2)) : 1);
       curve.getPoint(u, P); curve.getTangent(u, D); A.set(Math.cos(a), 0, Math.sin(a)); A.addScaledVector(D, -A.dot(D)).normalize(); B.crossVectors(D, A);
       for (let s = 0; s <= sides; s++) { const q = s / sides * Math.PI * 2; V.copy(A).multiplyScalar(Math.cos(q)).addScaledVector(B, Math.sin(q)); pos.push(P.x + V.x * k, P.y + V.y * k, P.z + V.z * k); nor.push(V.x, V.y, V.z); }
-      if (j) for (let s = 0; s < sides; s++) { const c = j * (sides + 1) + s, d = c - sides - 1; idx.push(d, c, d + 1, c, c + 1, d + 1); }
+      if (j) for (let s = 0; s < sides; s++) { const c = j * (sides + 1) + s, d = c - sides - 1; idx.push(d, d + 1, c, c, d + 1, c + 1); }
     }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setIndex(idx);
     return g;
@@ -38,7 +38,7 @@ export function mountCurl(el, {label = ''} = {}) {
   const N = 7;
   for (let i = 0; i < N; i++) {
     const g = tube(i, 0), h = tube(i, 1); g.morphAttributes.position = [h.attributes.position]; g.morphAttributes.normal = [h.attributes.normal]; h.dispose();
-    const m = new T.Mesh(g, new T.MeshStandardMaterial({color: DRY.clone(), roughness: .86, side: 2})), a = i / (N - 1) - .5;
+    const m = new T.Mesh(g, new T.MeshStandardMaterial({color: DRY.clone(), roughness: .86})), a = i / (N - 1) - .5;
     m.frustumCulled = false; m.x0 = a * 3.1; m.position.set(m.x0, 0, Math.sin(i * 2.4) * .45); m.len = .86 + .14 * Math.sin(i * 1.9 + 1); m.ph = i * 1.3; strands.push(m); lock.add(m);
   }
 
